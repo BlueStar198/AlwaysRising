@@ -3,7 +3,7 @@
 Plataforma 2D arcade de subida de torre com foco em velocidade e precisao.
 
 ## Requisitos
-- **Unity:** `6000.6.8f1` (usar exatamente a mesma versao para evitar conflitos de serializacao)
+- **Unity:** `6000.7.0f1` (usar exatamente a mesma versao para evitar conflitos de serializacao)
 
 ## Controles Atuais (Prototipo de Movimento)
 - **Move:** Stick / WASD / Setas
