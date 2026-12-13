@@ -108,6 +108,21 @@ public class PlayerMovement : MonoBehaviour
         rb.linearVelocity = new Vector2(_velocity.x, stepVerticalVelocity);
     }
 
+    public void ApplyPogo(float upwardVelocity, bool refreshAirDash)
+    {
+        _isDashing = false;
+        _isWallClinging = false;
+        _isWallClimbing = false;
+        _isJumpRising = false;
+        _wallJumpLockTimer = 0f;
+
+        _velocity.y = Mathf.Max(_velocity.y, upwardVelocity);
+        if (refreshAirDash && data)
+            _airDashesRemaining = data.maxAirDashes;
+
+        SetState(MovementState.Rising);
+    }
+
     private void SyncBlockedVelocities()
     {
         if (_isDashing) return;

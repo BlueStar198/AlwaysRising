@@ -13,10 +13,14 @@ public class PlayerInputReader : MonoBehaviour
     [Tooltip("Acao de dash.")]
     [SerializeField] private InputActionReference dashAction;
 
+    [Tooltip("Acao de ataque.")]
+    [SerializeField] private InputActionReference attackAction;
+
     private Vector2 _moveInput;
     private bool _jumpRequested;
     private bool _isJumpHeld;
     private bool _dashRequested;
+    private bool _attackRequested;
     private bool _inputEnabled = true;
 
     private void OnDisable()
@@ -31,6 +35,7 @@ public class PlayerInputReader : MonoBehaviour
         ReadMoveInput();
         ReadJumpInput();
         ReadDashInput();
+        ReadAttackInput();
     }
 
     public bool ConsumeJumpRequested()
@@ -49,6 +54,14 @@ public class PlayerInputReader : MonoBehaviour
         return true;
     }
 
+    public bool ConsumeAttackRequested()
+    {
+        if (!_attackRequested) return false;
+
+        _attackRequested = false;
+        return true;
+    }
+
     public void SetInputEnabled(bool enabled)
     {
         _inputEnabled = enabled;
@@ -61,6 +74,7 @@ public class PlayerInputReader : MonoBehaviour
         _jumpRequested = false;
         _isJumpHeld = false;
         _dashRequested = false;
+        _attackRequested = false;
     }
 
     private void ReadMoveInput()
@@ -87,6 +101,14 @@ public class PlayerInputReader : MonoBehaviour
 
         if (dashAction.action.WasPressedThisFrame())
             _dashRequested = true;
+    }
+
+    private void ReadAttackInput()
+    {
+        if (!attackAction || attackAction.action == null) return;
+
+        if (attackAction.action.WasPressedThisFrame())
+            _attackRequested = true;
     }
 
     public Vector2 MoveInput => _moveInput;
