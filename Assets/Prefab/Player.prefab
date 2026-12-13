@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 4737582268560427987}
   - component: {fileID: 5530441486593455242}
   - component: {fileID: 4059820897070989330}
+  - component: {fileID: 6670908100983534178}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -224,6 +225,7 @@ MonoBehaviour:
   moveAction: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   jumpAction: {fileID: -2099379676528639254, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   dashAction: {fileID: -7471211009204490832, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  attackAction: {fileID: 1120369429361536294, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!114 &4059820897070989330
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -246,6 +248,22 @@ MonoBehaviour:
     m_Bits: 8
   wallCheckOffset: {x: 0.52, y: 0.07}
   wallCheckSize: {x: 0.2, y: 1.36}
+  showGizmos: 1
+--- !u!114 &6670908100983534178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6258283326428991528}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49249534126e6bf44b927cd2578bfa14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
+  data: {fileID: 11400000, guid: 27b03cff70727e14e9ddfcf6e49389c1, type: 2}
+  inputReader: {fileID: 5530441486593455242}
+  movement: {fileID: 4737582268560427987}
   showGizmos: 1
 --- !u!1 &6452040133766195150
 GameObject:

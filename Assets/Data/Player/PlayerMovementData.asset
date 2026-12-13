@@ -27,11 +27,11 @@ MonoBehaviour:
   apexVelocityThreshold: 1.8
   apexGravityMultiplier: 0.55
   apexHorizontalSpeedBonus: 1.2
-  coyoteTime: 0.1
+  coyoteTime: 0.15
   jumpBufferTime: 0.12
-  wallSlideMaxSpeed: 2.5
-  wallClimbUpSpeed: 4.5
-  wallClimbDownSpeed: 6.5
+  wallSlideMaxSpeed: 5
+  wallClimbUpSpeed: 8
+  wallClimbDownSpeed: 8
   wallJumpVelocity: {x: 15, y: 20}
   wallJumpInputLockTime: 0.12
   wallCoyoteTime: 0.1

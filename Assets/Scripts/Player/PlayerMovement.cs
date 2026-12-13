@@ -52,6 +52,7 @@ public class PlayerMovement : MonoBehaviour
 
     private const float InputDeadzone = 0.05f;
     private const float GroundStickVelocity = -0.5f;
+    private const float GroundedVelocityTolerance = 0.5f;
     private const float CeilingVelocityEpsilon = 0.01f;
     private const float OctantAngleStep = 45f;
 
@@ -114,11 +115,16 @@ public class PlayerMovement : MonoBehaviour
         _isWallClinging = false;
         _isWallClimbing = false;
         _isJumpRising = false;
+        _jumpedThisStep = true;
         _wallJumpLockTimer = 0f;
 
         _velocity.y = Mathf.Max(_velocity.y, upwardVelocity);
         if (refreshAirDash && data)
             _airDashesRemaining = data.maxAirDashes;
+
+        // Sincroniza o Rigidbody imediatamente para que SyncBlockedVelocities nao zere o impulso no proximo passo.
+        if (rb)
+            rb.linearVelocity = new Vector2(_velocity.x, _velocity.y);
 
         SetState(MovementState.Rising);
     }
@@ -323,7 +329,10 @@ public class PlayerMovement : MonoBehaviour
 
     private float CalculateVerticalStepVelocity(float dt)
     {
-        if (sensor.IsGrounded && !_jumpedThisStep && _velocity.y <= 0f)
+        bool isPhysicallyGrounded = sensor.IsGrounded &&
+                                    rb.linearVelocity.y >= GroundStickVelocity - GroundedVelocityTolerance;
+
+        if (isPhysicallyGrounded && !_jumpedThisStep && _velocity.y <= 0f)
         {
             _isJumpRising = false;
             _velocity.y = GroundStickVelocity;
