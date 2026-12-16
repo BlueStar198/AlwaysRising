@@ -40,6 +40,7 @@ public class PlayerMovement : MonoBehaviour
     private float _dashTimer;
     private float _dashCooldownTimer;
     private float _dashBufferTimer;
+    private float _dashWallJumpGraceTimer;
     private float _jumpGravity;
     private int _airDashesRemaining;
     private int _lastWallDirection;
@@ -74,6 +75,7 @@ public class PlayerMovement : MonoBehaviour
         {
             rb.gravityScale = 0f;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         }
 
         if (data) _airDashesRemaining = data.maxAirDashes;
@@ -139,6 +141,13 @@ public class PlayerMovement : MonoBehaviour
             _velocity.y = 0f;
             _isJumpRising = false;
         }
+
+        // Zera o embalo horizontal ao colidir contra uma parede na direcao do movimento.
+        if (sensor.IsTouchingWall && Mathf.Abs(_velocity.x) > InputDeadzone &&
+            Mathf.Sign(_velocity.x) == sensor.WallDirection)
+        {
+            _velocity.x = 0f;
+        }
     }
 
     private void UpdateTimers(float dt)
@@ -146,6 +155,7 @@ public class PlayerMovement : MonoBehaviour
         _coyoteTimer = sensor.IsGrounded ? data.coyoteTime : Mathf.Max(0f, _coyoteTimer - dt);
         _wallJumpLockTimer = Mathf.Max(0f, _wallJumpLockTimer - dt);
         _dashCooldownTimer = Mathf.Max(0f, _dashCooldownTimer - dt);
+        _dashWallJumpGraceTimer = Mathf.Max(0f, _dashWallJumpGraceTimer - dt);
 
         if (sensor.IsGrounded && !_isDashing)
             _airDashesRemaining = data.maxAirDashes;
@@ -195,7 +205,8 @@ public class PlayerMovement : MonoBehaviour
         _isWallClinging = false;
         _isWallClimbing = false;
         _dashTimer = data.dashDuration;
-        _dashCooldownTimer = data.dashCooldown;
+        _dashCooldownTimer = sensor.IsGrounded ? data.groundDashCooldown : data.dashCooldown;
+        _dashWallJumpGraceTimer = data.dashWallJumpGraceTime;
         _dashBufferTimer = 0f;
         _wallJumpLockTimer = 0f;
 
@@ -224,14 +235,24 @@ public class PlayerMovement : MonoBehaviour
 
     private void TickDash(float dt)
     {
-        // Permite cancelar o dash com pulo no chao ou parede para otimizacao de speedrun.
-        if (_jumpBufferTimer > 0f && (_coyoteTimer > 0f || (_wallCoyoteTimer > 0f && _lastWallDirection != 0)))
+        // Permite cancelar o dash com pulo no chao ou parede preservando e amplificando a inercia.
+        if (_jumpBufferTimer > 0f)
         {
-            _isDashing = false;
-            TryConsumeBufferedJump();
-            rb.linearVelocity = _velocity;
-            UpdateMovementState();
-            return;
+            if (_coyoteTimer > 0f)
+            {
+                ExecuteDashGroundJump();
+                rb.linearVelocity = _velocity;
+                UpdateMovementState();
+                return;
+            }
+
+            if (_wallCoyoteTimer > 0f && _lastWallDirection != 0)
+            {
+                ExecuteDashWallJump();
+                rb.linearVelocity = _velocity;
+                UpdateMovementState();
+                return;
+            }
         }
 
         _dashTimer -= dt;
@@ -293,7 +314,12 @@ public class PlayerMovement : MonoBehaviour
         }
 
         if (_wallCoyoteTimer > 0f && _lastWallDirection != 0)
-            ExecuteWallJump();
+        {
+            if (_dashWallJumpGraceTimer > 0f)
+                ExecuteDashWallJump();
+            else
+                ExecuteWallJump();
+        }
     }
 
     private void ExecuteJump()
@@ -308,13 +334,47 @@ public class PlayerMovement : MonoBehaviour
         _jumpBufferTimer = 0f;
     }
 
+    private void ExecuteDashGroundJump()
+    {
+        _isDashing = false;
+        _dashWallJumpGraceTimer = 0f;
+        RecalculateJumpGravity();
+
+        float direction = Mathf.Abs(_dashDirection.x) > InputDeadzone
+            ? Mathf.Sign(_dashDirection.x)
+            : _facingDirection;
+        float baseJumpVelocity = (2f * data.maxJumpHeight) / data.timeToJumpApex;
+
+        _velocity.x = direction * data.dashJumpHorizontalSpeed;
+        _velocity.y = baseJumpVelocity * data.dashJumpVerticalMultiplier;
+        _airDashesRemaining = data.maxAirDashes;
+
+        _isJumpRising = true;
+        _jumpedThisStep = true;
+        _coyoteTimer = 0f;
+        _jumpBufferTimer = 0f;
+        SetFacing((int)direction);
+    }
+
     private void ExecuteWallJump()
+    {
+        ApplyWallJumpImpulse(data.wallJumpVelocity);
+    }
+
+    private void ExecuteDashWallJump()
+    {
+        _isDashing = false;
+        _dashWallJumpGraceTimer = 0f;
+        ApplyWallJumpImpulse(data.dashWallJumpVelocity);
+    }
+
+    private void ApplyWallJumpImpulse(Vector2 impulse)
     {
         RecalculateJumpGravity();
 
         int kickDirection = -_lastWallDirection;
-        _velocity.x = kickDirection * data.wallJumpVelocity.x;
-        _velocity.y = data.wallJumpVelocity.y;
+        _velocity.x = kickDirection * impulse.x;
+        _velocity.y = impulse.y;
 
         _isJumpRising = true;
         _jumpedThisStep = true;
@@ -397,11 +457,50 @@ public class PlayerMovement : MonoBehaviour
         float inputDirection = hasInput ? Mathf.Sign(moveX) : 0f;
 
         bool isAtApex = !sensor.IsGrounded && Mathf.Abs(_velocity.y) <= data.apexVelocityThreshold;
-        float maxSpeed = data.maxMoveSpeed + (isAtApex ? data.apexHorizontalSpeedBonus : 0f);
-        float targetSpeed = inputDirection * maxSpeed;
+        float apexBonus = isAtApex ? data.apexHorizontalSpeedBonus : 0f;
 
-        float rate = ResolveHorizontalRate(hasInput, inputDirection);
+        ResolveHorizontalMotion(hasInput, inputDirection, apexBonus, out float targetSpeed, out float rate);
         _velocity.x = Mathf.MoveTowards(_velocity.x, targetSpeed, rate * dt);
+    }
+
+    private void ResolveHorizontalMotion(
+        bool hasInput,
+        float inputDirection,
+        float apexBonus,
+        out float targetSpeed,
+        out float rate)
+    {
+        if (!hasInput)
+        {
+            targetSpeed = 0f;
+            bool preserveAirMomentum = !sensor.IsGrounded && Mathf.Abs(_velocity.x) > data.maxMoveSpeed;
+            rate = preserveAirMomentum
+                ? data.momentumAirDecay
+                : (sensor.IsGrounded ? data.groundDeceleration : data.airDeceleration);
+            return;
+        }
+
+        float baseMax = data.maxMoveSpeed + apexBonus;
+        float sprintMax = Mathf.Max(data.sprintMaxSpeed, data.maxMoveSpeed) + apexBonus;
+        float currentSpeed = Mathf.Abs(_velocity.x);
+        bool sameDirection = currentSpeed > InputDeadzone && Mathf.Sign(_velocity.x) == inputDirection;
+
+        if (sameDirection && currentSpeed > sprintMax)
+        {
+            targetSpeed = inputDirection * sprintMax;
+            rate = sensor.IsGrounded ? data.momentumGroundDecay : data.momentumAirDecay;
+            return;
+        }
+
+        if (sameDirection && currentSpeed >= baseMax - InputDeadzone)
+        {
+            targetSpeed = inputDirection * sprintMax;
+            rate = data.sprintAcceleration;
+            return;
+        }
+
+        targetSpeed = inputDirection * baseMax;
+        rate = ResolveHorizontalRate(hasInput, inputDirection);
     }
 
     private float ResolveHorizontalRate(bool hasInput, float inputDirection)

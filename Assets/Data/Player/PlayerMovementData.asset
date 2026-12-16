@@ -12,18 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6021bab0428081844bc2fc5d608d2891, type: 3}
   m_Name: PlayerMovementData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovementData
-  maxMoveSpeed: 12
+  maxMoveSpeed: 10
   groundAcceleration: 75
   groundDeceleration: 85
   groundTurnAcceleration: 110
   airAcceleration: 55
   airDeceleration: 40
   airTurnAcceleration: 70
-  maxJumpHeight: 3.5
+  sprintMaxSpeed: 17
+  sprintAcceleration: 8
+  momentumGroundDecay: 12
+  momentumAirDecay: 2.5
+  maxJumpHeight: 5
   timeToJumpApex: 0.34
   fallGravityMultiplier: 1.65
   jumpCutGravityMultiplier: 2.6
-  maxFallSpeed: 20
+  maxFallSpeed: 35
   apexVelocityThreshold: 1.8
   apexGravityMultiplier: 0.55
   apexHorizontalSpeedBonus: 1.2
@@ -40,5 +44,10 @@ MonoBehaviour:
   dashDuration: 0.16
   dashEndSpeedMultiplier: 0.5
   dashCooldown: 0.2
+  groundDashCooldown: 0.6
   dashBufferTime: 0.1
   maxAirDashes: 1
+  dashJumpHorizontalSpeed: 22
+  dashJumpVerticalMultiplier: 1
+  dashWallJumpVelocity: {x: 12, y: 35}
+  dashWallJumpGraceTime: 0.24

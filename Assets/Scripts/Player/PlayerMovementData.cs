@@ -25,6 +25,19 @@ public class PlayerMovementData : ScriptableObject
     [Tooltip("Aceleracao ao inverter a direcao no ar.")]
     [Min(0.1f)] public float airTurnAcceleration = 70f;
 
+    [Header("Momentum & Sprint")]
+    [Tooltip("Velocidade maxima atingida ao correr continuamente sem obstaculos.")]
+    [Min(0.1f)] public float sprintMaxSpeed = 16.5f;
+
+    [Tooltip("Aceleracao gradual apos ultrapassar a velocidade base ate o topo de corrida.")]
+    [Min(0.1f)] public float sprintAcceleration = 8f;
+
+    [Tooltip("Desaceleracao suave no chao quando a velocidade atual excede o limite de corrida.")]
+    [Min(0f)] public float momentumGroundDecay = 12f;
+
+    [Tooltip("Desaceleracao suave no ar quando a velocidade atual excede o limite de corrida.")]
+    [Min(0f)] public float momentumAirDecay = 2.5f;
+
     [Header("Jump")]
     [Tooltip("Altura maxima do pulo segurando o botao.")]
     [Min(0.1f)] public float maxJumpHeight = 3.5f;
@@ -90,12 +103,28 @@ public class PlayerMovementData : ScriptableObject
     [Tooltip("Multiplicador de velocidade mantido ao encerrar o dash para preservar o ritmo.")]
     [Range(0f, 1f)] public float dashEndSpeedMultiplier = 0.5f;
 
-    [Tooltip("Tempo minimo entre dois dashes consecutivos.")]
+    [Tooltip("Tempo minimo entre dois dashes no ar ou em sequencia aerea.")]
     [Min(0f)] public float dashCooldown = 0.2f;
+
+    [Tooltip("Tempo minimo de recarga ao executar um dash estando no chao.")]
+    [Min(0f)] public float groundDashCooldown = 0.6f;
 
     [Tooltip("Janela de buffer para o comando de dash.")]
     [Min(0f)] public float dashBufferTime = 0.1f;
 
     [Tooltip("Quantidade maxima de dashes no ar antes de tocar o chao novamente.")]
     [Min(0)] public int maxAirDashes = 1;
+
+    [Header("Dash Momentum Jump")]
+    [Tooltip("Velocidade horizontal aplicada ao pular durante um dash no chao.")]
+    [Min(1f)] public float dashJumpHorizontalSpeed = 18f;
+
+    [Tooltip("Multiplicador da velocidade vertical do pulo normal ao cancelar um dash no chao.")]
+    [Min(0.1f)] public float dashJumpVerticalMultiplier = 1f;
+
+    [Tooltip("Impulso ao executar wall jump durante ou logo apos um dash (X = afastamento, Y = subida forte).")]
+    public Vector2 dashWallJumpVelocity = new Vector2(12f, 26f);
+
+    [Tooltip("Janela apos o inicio do dash em que o wall jump ainda recebe o impulso vertical extra.")]
+    [Min(0f)] public float dashWallJumpGraceTime = 0.24f;
 }
